@@ -1,4 +1,6 @@
-# Contexto:
+# Inyeccion de dependencias: ejemplo
+
+## Contexto:
 La implementación inicial instanciaba directamente EmailSender dentro de OrderService, generando un acoplamiento fuerte que dificultaba el testing, la extensión y el mantenimiento del código.
 
 ## Problema:
