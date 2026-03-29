@@ -4,7 +4,6 @@ La implementación inicial instanciaba directamente EmailSender dentro de OrderS
 ## Problema:
 **El acoplamiento directo a EmailSender generaba los siguientes inconvenientes:**
 Imposible cambiar el canal de notificación (SMS, Slack, Push) sin modificar OrderService.
-Los tests requerían infraestructura real de email, haciendo el suite lento y frágil.
 Agregar nuevos canales implicaba modificar clases existentes, violando Open/Closed.
 La configuración quedaba hardcodeada dentro de la clase de negocio.
 
@@ -95,7 +94,7 @@ class Container {
 }
 ```
 ### InitServices():
-Codigo que se ejecuta en el archivo index.ts o en este caso bootstrap.ts
+Esta funcion crea la instancia del contenedor y registra las dependencias del servicio implementado con INotificationService. Asi es posible registrar dos implementaciones. Una para notificaciones con SMS y la otra con Email. Sin embargo, ambas comparten la misma clase abstracta en su implementacion (INotificationService). De esta forma se cumple el patron de inyeccion de dependencias (DIP).
 ```
 const initServices = () => {
   const container = new Container();
@@ -109,18 +108,14 @@ const initServices = () => {
 };
 ```
 
-
-
 ## Consecuencias
 ### Positivas
 - OrderService desconoce completamente Email, SMS o cualquier implementación concreta.
 - Agregar un nuevo canal solo requiere crear una clase e registrarla en el container — sin tocar código existente.
 - La composición raíz en bootstrap.jsx inicializa todos los servicios antes del primer render de React.
-- El import dinámico en index.js resuelve la incompatibilidad con Module Federation (factory is undefined).
-### Trade-offs
+### Compensaciones
 - Se introduce una capa adicional de indirección que requiere conocer el patrón DIP.
 - El container casero no resuelve dependencias transitivas automáticamente — deben registrarse en orden.
-- El Singleton con private constructor requiere resetInstance() para aislar correctamente los tests.
 
 
 
